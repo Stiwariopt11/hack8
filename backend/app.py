@@ -19,8 +19,10 @@ CORS(app)
 logging.basicConfig(level=logging.INFO)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-RECORDINGS_DIR = os.path.join(BASE_DIR, "recordings")
-
+RECORDINGS_DIR = os.environ.get(
+    "AUTOPILOT_RECORDINGS_DIR",
+    os.path.join(BASE_DIR, "recordings")
+)
 os.makedirs(RECORDINGS_DIR, exist_ok=True)
 
 

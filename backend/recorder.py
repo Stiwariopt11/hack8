@@ -23,11 +23,13 @@ class AutoPilotRecorder:
         self.stop_event = threading.Event()
         self.recording_lock = threading.Lock()
 
-        self.recordings_dir = os.path.join(
-            os.path.dirname(os.path.abspath(__file__)),
-            "recordings"
-        )
-
+        self.recordings_dir = os.environ.get(
+    "AUTOPILOT_RECORDINGS_DIR",
+    os.path.join(
+        os.path.dirname(os.path.abspath(__file__)),
+        "recordings"
+    )
+)
         os.makedirs(self.recordings_dir, exist_ok=True)
 
     # =====================================

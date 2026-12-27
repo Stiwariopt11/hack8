@@ -6,12 +6,34 @@
   "author": "AutoPilot",
   "private": true,
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder"
   },
   "devDependencies": {
-    "electron": "^39.8.10"
+    "electron": "^39.8.10",
+    "electron-builder": "^26.18.0"
   },
   "allowScripts": {
     "electron@39.8.10": true
+  },
+  "build": {
+    "appId": "com.autopilot.desktop",
+    "productName": "AutoPilot",
+    "mac": {
+      "target": "dmg"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "extraResources": [
+      {
+        "from": "../frontend",
+        "to": "frontend"
+      },
+      {
+        "from": "../backend/dist/autopilot-backend",
+        "to": "backend/autopilot-backend"
+      }
+    ]
   }
 }
