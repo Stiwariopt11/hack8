@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AutoPilot | Desktop Automation</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            background: #101116;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 1000px;
+            min-height: 650px;
+            background: #181a22;
+            border: 1px solid #292c38;
+            border-radius: 22px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 28px 35px;
+            border-bottom: 1px solid #292c38;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #7657ff, #4c35c7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .brand h1 {
+            font-size: 22px;
+            letter-spacing: 2px;
+        }
+
+        .brand p {
+            font-size: 12px;
+            color: #9295a5;
+            margin-top: 4px;
+        }
+
+        .connection {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 12px;
+            color: #a4a7b5;
+            background: #222530;
+            padding: 10px 15px;
+            border-radius: 20px;
+        }
+
+        .connection-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #e74c3c;
+        }
+
+        .connection.connected .connection-dot {
+            background: #2ecc71;
+            box-shadow: 0 0 10px #2ecc71;
+        }
+
+        .main {
+            padding: 45px 50px;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .welcome h2 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #9396a5;
+            font-size: 14px;
+        }
+
+        .status-card {
+            background: #222530;
+            border: 1px solid #303342;
+            border-radius: 17px;
+            padding: 22px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .status-info p {
+            color: #9295a5;
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .status-info h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #2ecc71;
+        }
+
+        .status-indicator.active {
+            background: #ff5555;
+            box-shadow: 0 0 12px #ff5555;
+            animation: pulse 1.2s infinite;
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: 0.35;
+            }
+        }
+
+        .section-title {
+            font-size: 14px;
+            color: #a4a7b5;
+            margin-bottom: 18px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .control-btn {
+            min-height: 115px;
+            border: 1px solid transparent;
+            border-radius: 16px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s ease;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            transform: translateY(-4px);
+            filter: brightness(1.15);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .control-btn .icon {
+            font-size: 27px;
+        }
+
+        .control-btn span:last-child {
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .record {
+            background: #552c36;
+            border-color: #753b49;
+        }
+
+        .play {
+            background: #243f65;
+            border-color: #345b89;
+        }
+
+        .repeat {
+            background: #44305e;
+            border-color: #62458b;
+        }
+
+        .stop {
+            background: #383a44;
+            border-color: #50535f;
+        }
+
+        .recording-info {
+            margin-top: 35px;
+            background: #222530;
+            border: 1px solid #303342;
+            padding: 22px;
+            border-radius: 16px;
+        }
+
+        .recording-info h3 {
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .recording-name {
+            color: #a9aabd;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 35px;
+            border-top: 1px solid #292c38;
+            color: #777b8b;
+            font-size: 11px;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #292c38;
+            border: 1px solid #414555;
+            padding: 15px 22px;
+            border-radius: 12px;
+            font-size: 13px;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        @media(max-width: 700px) {
+            .main {
+                padding: 30px 20px;
+            }
+
+            .controls {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .welcome h2 {
+                font-size: 24px;
+            }
+
+            .footer {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <header class="header">
+
+            <div class="brand">
+
+                <div class="logo">A</div>
+
+                <div>
+                    <h1>AUTOPILOT</h1>
+                    <p>Desktop Automation System</p>
+                </div>
+
+            </div>
+
+            <div class="connection" id="connection">
+
+                <div class="connection-dot"></div>
+
+                <span id="connectionText">
+                    Connecting...
+                </span>
+
+            </div>
+
+        </header>
+
+        <main class="main">
+
+            <div class="welcome">
+
+                <h2>Welcome to AutoPilot</h2>
+
+                <p>
+                    Automate your repetitive desktop tasks with one click.
+                </p>
+
+            </div>
+
+            <div class="status-card">
+
+                <div class="status-info">
+
+                    <p>CURRENT STATUS</p>
+
+                    <h3 id="statusText">
+                        Connecting to backend...
+                    </h3>
+
+                </div>
+
+                <div class="status-indicator" id="statusIndicator"></div>
+
+            </div>
+
+            <h3 class="section-title">
+                AUTOMATION CONTROLS
+            </h3>
+
+            <div class="controls">
+
+                <button class="control-btn record"
+                    id="recordBtn"
+                    onclick="startRecording()">
+
+                    <span class="icon">●</span>
+                    <span>RECORD</span>
+
+                </button>
+
+                <button class="control-btn play"
+                    id="playBtn"
+                    onclick="playRecording()">
+
+                    <span class="icon">▶</span>
+                    <span>PLAY</span>
+
+                </button>
+
+                <button class="control-btn repeat"
+                    id="repeatBtn"
+                    onclick="repeatRecording()">
+
+                    <span class="icon">⟳</span>
+                    <span>REPEAT</span>
+
+                </button>
+
+                <button class="control-btn stop"
+                    id="stopBtn"
+                    onclick="stopAutomation()">
+
+                    <span class="icon">■</span>
+                    <span>STOP</span>
+
+                </button>
+
+            </div>
+
+            <div class="recording-info">
+
+                <h3>LAST RECORDING</h3>
+
+                <p class="recording-name" id="recordingName">
+                    No recording available
+                </p>
+
+            </div>
+
+        </main>
+
+        <footer class="footer">
+
+            <span>AutoPilot Desktop Automation</span>
+
+            <span>Version 1.0.0</span>
+
+        </footer>
+
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+
+        const API = "http://127.0.0.1:5009";
+
+        let backendConnected = false;
+        let lastConnectionErrorShown = false;
+        let notificationTimer = null;
+
+        // =====================================
+        // NOTIFICATION
+        // =====================================
+
+        function notify(message) {
+
+            const box = document.getElementById("notification");
+
+            box.innerText = message;
+            box.style.display = "block";
+
+            clearTimeout(notificationTimer);
+
+            notificationTimer = setTimeout(() => {
+                box.style.display = "none";
+            }, 3000);
+
+        }
+
+        // =====================================
+        // API REQUEST
+        // =====================================
+
+        async function apiRequest(endpoint, method = "GET") {
+
+            try {
+
+                const response = await fetch(API + endpoint, {
+                    method: method
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || "Request failed"
+                    );
+                }
+
+                return data;
+
+            } catch (error) {
+
+                throw error;
+
+            }
+
+        }
+
+        // =====================================
+        // START RECORDING
+        // =====================================
+
+        async function startRecording() {
+
+            try {
+
+                const data = await apiRequest(
+                    "/record/start",
+                    "POST"
+                );
+
+                if (data.success) {
+                    notify("Recording started!");
+                    updateStatus();
+                }
+
+            } catch (error) {
+                notify(error.message);
+            }
+
+        }
+
+        // =====================================
+        // PLAY
+        // =====================================
+
+        async function playRecording() {
+
+            try {
+
+                const data = await apiRequest(
+                    "/play",
+                    "POST"
+                );
+
+                if (data.success) {
+                    notify("Playback started!");
+                    updateStatus();
+                }
+
+            } catch (error) {
+                notify(error.message);
+            }
+
+        }
+
+        // =====================================
+        // REPEAT
+        // =====================================
+
+        async function repeatRecording() {
+
+            try {
+
+                const data = await apiRequest(
+                    "/repeat",
+                    "POST"
+                );
+
+                if (data.success) {
+                    notify("Repeat mode activated!");
+                    updateStatus();
+                }
+
+            } catch (error) {
+                notify(error.message);
+            }
+
+        }
+
+        // =====================================
+        // STOP
+        // =====================================
+
+        async function stopAutomation() {
+
+            try {
+
+                const data = await apiRequest(
+                    "/stop",
+                    "POST"
+                );
+
+                if (data.success) {
+                    notify("Stop requested!");
+                    updateStatus();
+                }
+
+            } catch (error) {
+                notify(error.message);
+            }
+
+        }
+
+        // =====================================
+        // UPDATE STATUS
+        // =====================================
+
+        async function updateStatus() {
+
+            try {
+
+                const data = await apiRequest("/status");
+
+                backendConnected = true;
+                lastConnectionErrorShown = false;
+
+                document.getElementById("connection")
+                    .classList.add("connected");
+
+                document.getElementById("connectionText")
+                    .innerText = "Backend Connected";
+
+                const status = data.status;
+
+                const statusMessages = {
+
+                    idle: "Ready",
+                    recording: "Recording in progress...",
+                    playing: "Playing recording...",
+                    repeating: "Repeating recording...",
+                    error: "An error occurred"
+
+                };
+
+                document.getElementById("statusText")
+                    .innerText = statusMessages[status] || data.message;
+
+                const indicator = document.getElementById("statusIndicator");
+
+                if (status === "recording") {
+                    indicator.classList.add("active");
+                } else {
+                    indicator.classList.remove("active");
+                }
+
+                if (data.last_recording) {
+
+                    document.getElementById("recordingName")
+                        .innerText = data.last_recording;
+
+                }
+
+            } catch (error) {
+
+                backendConnected = false;
+
+                document.getElementById("connection")
+                    .classList.remove("connected");
+
+                document.getElementById("connectionText")
+                    .innerText = "Backend Offline";
+
+                document.getElementById("statusText")
+                    .innerText = "Waiting for backend...";
+
+                if (!lastConnectionErrorShown) {
+
+                    console.error("Backend connection error:", error);
+
+                    lastConnectionErrorShown = true;
+
+                }
+
+            }
+
+        }
+
+        // =====================================
+        // INITIALIZE
+        // =====================================
+
+        updateStatus();
+
+        setInterval(updateStatus, 1000);
+
+    </script>
+
+</body>
+</html>

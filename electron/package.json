@@ -1,0 +1,17 @@
+{
+  "name": "autopilot-desktop",
+  "version": "1.0.0",
+  "description": "AutoPilot Desktop Automation Application",
+  "main": "main.js",
+  "author": "AutoPilot",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^39.8.10"
+  },
+  "allowScripts": {
+    "electron@39.8.10": true
+  }
+}
